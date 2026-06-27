@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct custom_exercise_Watch_AppApp: App {
@@ -13,5 +14,6 @@ struct custom_exercise_Watch_AppApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: WorkoutRecord.self)
     }
 }
