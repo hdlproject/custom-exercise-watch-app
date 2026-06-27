@@ -8,17 +8,36 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var settings = AppSettings()
+    @State private var showWorkout = false
+    @State private var showCollect = false
+    @State private var showSettings = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            List {
+                Button("Start Workout") { showWorkout = true }
+                    .foregroundStyle(.green)
+                Button("Collect Data") { showCollect = true }
+                    .foregroundStyle(.orange)
+                Button("Settings") { showSettings = true }
+                    .foregroundStyle(.secondary)
+            }
+            .navigationTitle("Striker")
         }
-        .padding()
+        .fullScreenCover(isPresented: $showWorkout) {
+            WorkoutSetupView(settings: settings)
+        }
+        .fullScreenCover(isPresented: $showCollect) {
+            CollectSetupView(settings: settings)
+        }
+        .fullScreenCover(isPresented: $showSettings) {
+            SettingsView(settings: settings)
+        }
     }
 }
 
 #Preview {
     ContentView()
 }
+ 
