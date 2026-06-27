@@ -6,12 +6,14 @@
 //
 
 import SwiftUI
+import HealthKit
 
 struct ContentView: View {
     @State private var settings = AppSettings()
     @State private var showWorkout = false
     @State private var showCollect = false
     @State private var showSettings = false
+    private var launchState = WorkoutLaunchState.shared
 
     var body: some View {
         NavigationStack {
@@ -26,7 +28,8 @@ struct ContentView: View {
             .navigationTitle("Striker")
         }
         .fullScreenCover(isPresented: $showWorkout) {
-            WorkoutSetupView(settings: settings)
+            WorkoutSetupView(settings: settings,
+                             prefilledConfig: consumePendingConfig())
         }
         .fullScreenCover(isPresented: $showCollect) {
             CollectSetupView(settings: settings)
@@ -34,6 +37,15 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showSettings) {
             SettingsView(settings: settings)
         }
+        .onChange(of: launchState.pendingConfiguration) { _, config in
+            if config != nil { showWorkout = true }
+        }
+    }
+
+    private func consumePendingConfig() -> HKWorkoutConfiguration? {
+        let config = launchState.pendingConfiguration
+        launchState.pendingConfiguration = nil
+        return config
     }
 }
 

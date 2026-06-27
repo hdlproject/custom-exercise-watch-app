@@ -10,6 +10,8 @@ import SwiftData
 
 @main
 struct custom_exercise_Watch_AppApp: App {
+    @WKApplicationDelegateAdaptor(AppDelegate.self) var delegate
+
     var body: some Scene {
         WindowGroup {
             ContentView()

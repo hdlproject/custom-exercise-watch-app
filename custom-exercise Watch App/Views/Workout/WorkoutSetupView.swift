@@ -1,7 +1,9 @@
 import SwiftUI
+import HealthKit
 
 struct WorkoutSetupView: View {
     let settings: AppSettings
+    var prefilledConfig: HKWorkoutConfiguration?
     @State private var roundMinutes = 3
     @State private var restSeconds = 60
     @State private var discipline = "All"
@@ -58,6 +60,21 @@ struct WorkoutSetupView: View {
                     Button("Cancel") { dismiss() }
                 }
             }
+            .onAppear { applyPrefilledConfig() }
+        }
+    }
+
+    private func applyPrefilledConfig() {
+        guard let config = prefilledConfig else { return }
+        discipline = disciplineName(for: config.activityType)
+    }
+
+    private func disciplineName(for activityType: HKWorkoutActivityType) -> String {
+        switch activityType {
+        case .boxing: "Boxing"
+        case .kickboxing: "Kickboxing"
+        case .martialArts: "Muay Thai"
+        default: "All"
         }
     }
 }
