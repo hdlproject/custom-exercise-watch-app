@@ -15,8 +15,10 @@ final class StrikeDetectorTests: XCTestCase {
 
     func test_detectsStrikeAboveThreshold() {
         var events: [StrikeEvent] = []
-        detector.start(threshold: 2.5, wristSide: .left) { events.append($0) }
+        let exp = expectation(description: "strike detected")
+        detector.start(threshold: 2.5, wristSide: .left) { events.append($0); exp.fulfill() }
         mockProvider.emit(az: 3.0)
+        wait(for: [exp], timeout: 1.0)
         XCTAssertEqual(events.count, 1)
         XCTAssertGreaterThan(events[0].peakG, 2.5)
     }
@@ -25,22 +27,29 @@ final class StrikeDetectorTests: XCTestCase {
         var events: [StrikeEvent] = []
         detector.start(threshold: 2.5, wristSide: .left) { events.append($0) }
         mockProvider.emit(az: 1.0)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
         XCTAssertEqual(events.count, 0)
     }
 
     func test_debouncesRapidSpikes() {
         var events: [StrikeEvent] = []
-        detector.start(threshold: 2.5, wristSide: .left) { events.append($0) }
+        let exp = expectation(description: "first strike detected")
+        detector.start(threshold: 2.5, wristSide: .left) { events.append($0); if events.count == 1 { exp.fulfill() } }
         mockProvider.emit(az: 3.0, timestampOffset: 0.0)
         mockProvider.emit(az: 3.0, timestampOffset: 0.1)
+        wait(for: [exp], timeout: 1.0)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
         XCTAssertEqual(events.count, 1)
     }
 
     func test_twoStrikesAfterDebounce() {
         var events: [StrikeEvent] = []
-        detector.start(threshold: 2.5, wristSide: .left) { events.append($0) }
+        let exp = expectation(description: "two strikes detected")
+        exp.expectedFulfillmentCount = 2
+        detector.start(threshold: 2.5, wristSide: .left) { events.append($0); exp.fulfill() }
         mockProvider.emit(az: 3.0, timestampOffset: 0.0)
         mockProvider.emit(az: 3.0, timestampOffset: 0.25)
+        wait(for: [exp], timeout: 2.0)
         XCTAssertEqual(events.count, 2)
     }
 }
