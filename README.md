@@ -118,3 +118,7 @@ xcodebuild test \
   -scheme "custom-exercise Watch App" \
   -destination "platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)"
 ```
+
+## Blocker
+- Apple watch still can't connect to XCode
+- Need paid Apple developer subscription to use iCloud capability 
